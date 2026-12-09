@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LUNARIA — JELLYFISH AQUARIUM</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --navy: #102957;
+        --blue: #7299d5;
+        --ice: #b8d5f7;
+        --white: #edf5ff;
+        --sans: "DM Sans", "Noto Sans KR", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        color: var(--white);
+        font-family: var(--sans);
+        background:
+          radial-gradient(
+            ellipse at 50% 0%,
+            rgba(180, 211, 255, 0.85) 0%,
+            rgba(105, 151, 214, 0.45) 25%,
+            transparent 58%
+          ),
+          radial-gradient(
+            ellipse at 80% 60%,
+            rgba(57, 104, 170, 0.45),
+            transparent 55%
+          ),
+          linear-gradient(
+            180deg,
+            #416ba9 0%,
+            #254a82 35%,
+            #142f5b 72%,
+            #0b1d3c 100%
+          );
+      }
+
+      /* BACKGROUND LIGHT */
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.4;
+        background:
+          linear-gradient(
+            110deg,
+            transparent 20%,
+            rgba(226, 241, 255, 0.12) 35%,
+            transparent 47%
+          ),
+          linear-gradient(
+            75deg,
+            transparent 50%,
+            rgba(220, 238, 255, 0.12) 62%,
+            transparent 74%
+          );
+        filter: blur(22px);
+        animation: lightMove 12s ease-in-out infinite alternate;
+      }
+
+      @keyframes lightMove {
+        from {
+          transform: translateX(-3%) scale(1);
+          opacity: 0.25;
+        }
+        to {
+          transform: translateX(3%) scale(1.08);
+          opacity: 0.55;
+        }
+      }
+
+      /* WATER LIGHT RAYS */
+
+      .rays {
+        position: fixed;
+        inset: -20%;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.3;
+        background: conic-gradient(
+          from 190deg at 50% 0%,
+          transparent 0deg,
+          rgba(224, 241, 255, 0.15) 8deg,
+          transparent 17deg,
+          rgba(224, 241, 255, 0.12) 25deg,
+          transparent 37deg,
+          rgba(224, 241, 255, 0.1) 48deg,
+          transparent 62deg
+        );
+        filter: blur(20px);
+        animation: rayMove 16s ease-in-out infinite alternate;
+      }
+
+      @keyframes rayMove {
+        from {
+          transform: translateX(-2%) rotate(-2deg);
+        }
+        to {
+          transform: translateX(2%) rotate(2deg);
+        }
+      }
+
+      /* CANVAS */
+
+      #ocean {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      /* MAIN POSTER */
+
+      .poster {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        min-height: 560px;
+        padding: clamp(24px, 4vw, 58px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+
+      /* HEADER */
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+
+      .brand {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        line-height: 1.6;
+        color: rgba(237, 245, 255, 0.9);
+      }
+
+      .header-note {
+        text-align: right;
+        font-size: 10px;
+        line-height: 1.7;
+        letter-spacing: 0.13em;
+        color: rgba(237, 245, 255, 0.65);
+      }
+
+      /* CENTER */
+
+      .center {
+        position: absolute;
+        left: 50%;
+        top: 48%;
+        transform: translate(-50%, -50%);
+        width: 100%;
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin-bottom: 18px;
+        font-size: clamp(9px, 1vw, 12px);
+        letter-spacing: 0.42em;
+        font-weight: 600;
+        color: rgba(226, 241, 255, 0.8);
+      }
+
+      .main-logo {
+        display: block;
+        width: clamp(280px, 55vw, 700px);
+        max-height: 230px;
+        height: auto;
+        object-fit: contain;
+        margin: 0 auto;
+        filter: drop-shadow(0 4px 25px rgba(211, 232, 255, 0.2))
+          drop-shadow(0 0 55px rgba(190, 220, 255, 0.12));
+      }
+
+      .title-sub {
+        margin-top: 23px;
+        font-size: clamp(11px, 1.2vw, 15px);
+        letter-spacing: 0.36em;
+        font-weight: 500;
+        color: #c8ddf8;
+      }
+
+      .description {
+        margin-top: 30px;
+        font-family: "Noto Sans KR", sans-serif;
+        font-size: clamp(11px, 1vw, 13px);
+        line-height: 2;
+        letter-spacing: 0.05em;
+        color: rgba(237, 245, 255, 0.75);
+      }
+
+      /* CLICK GUIDE */
+
+      .click-guide {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        margin-top: 34px;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        color: rgba(237, 245, 255, 0.9);
+        animation: guidePulse 3s ease-in-out infinite;
+      }
+
+      .click-guide .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #dcebff;
+        box-shadow: 0 0 12px #dcebff;
+      }
+
+      @keyframes guidePulse {
+        0%,
+        100% {
+          opacity: 0.55;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* FOOTER */
+
+      .footer {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: end;
+        gap: 20px;
+      }
+
+      .info-label {
+        margin-bottom: 8px;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        color: rgba(210, 230, 255, 0.6);
+      }
+
+      .info-value {
+        font-family: "Noto Sans KR", sans-serif;
+        font-size: 12px;
+        line-height: 1.7;
+        font-weight: 500;
+        color: rgba(237, 245, 255, 0.9);
+      }
+
+      .footer-center {
+        text-align: center;
+      }
+
+      .footer-right {
+        text-align: right;
+      }
+
+      /* CLICK AREA */
+
+      body {
+        cursor: crosshair;
+      }
+
+      /* MOBILE */
+
+      @media (max-width: 700px) {
+        .poster {
+          min-height: 520px;
+          padding: 24px;
+        }
+
+        .header-note {
+          font-size: 8px;
+        }
+
+        .center {
+          top: 46%;
+        }
+
+        .main-logo {
+          width: min(84vw, 520px);
+          max-height: 180px;
+        }
+
+        .title-sub {
+          letter-spacing: 0.2em;
+        }
+
+        .footer {
+          grid-template-columns: 1fr 1fr;
+          row-gap: 18px;
+        }
+
+        .footer-center {
+          text-align: right;
+        }
+
+        .footer-right {
+          grid-column: 1 / -1;
+          text-align: left;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="rays"></div>
+    <canvas id="ocean"></canvas>
+
+    <main class="poster">
+      <header class="header">
+        <div class="brand">
+          LUNARIA<br />
+          AQUARIUM
+        </div>
+
+        <div class="header-note">
+          AN OCEAN OF SILENCE<br />
+          A WORLD OF LIGHT
+        </div>
+      </header>
+
+      <section class="center">
+        <div class="eyebrow">DISCOVER THE BEAUTY OF THE DEEP</div>
+
+        <img src="ania1.png" alt="LUNARIA" class="main-logo" />
+
+        <div class="title-sub">J E L L Y F I S H&nbsp; A Q U A R I U M</div>
+
+        <p class="description">
+          달빛을 머금은 듯 투명하게 빛나는 생명체.<br />
+          고요한 물속에서 펼쳐지는 해파리의 유영을 만나보세요.
+        </p>
+
+        <div class="click-guide">
+          <span class="dot"></span>
+          CLICK TO MEET THE JELLYFISH
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div>
+          <div class="info-label">EXHIBITION</div>
+          <div class="info-value">
+            보름달해파리 특별전<br />
+            Moon Jellyfish Exhibition
+          </div>
+        </div>
+
+        <div class="footer-center">
+          <div class="info-label">LOCATION / DATE</div>
+          <div class="info-value">
+            LUNARIA AQUARIUM<br />
+            2027. 12. 09 — 01. 31
+          </div>
+        </div>
+
+        <div class="footer-right">
+          <div class="info-label">PRESENTED BY</div>
+          <div class="info-value">
+            LUNARIA STUDIO<br />
+            OCEAN LIFE PROJECT
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const canvas = document.querySelector("#ocean");
+        const ctx = canvas.getContext("2d");
+
+        let W, H, DPR;
+
+        const jellyfish = [];
+        const bubbles = [];
+        const ambientParticles = [];
+
+        const rand = (min, max) => min + Math.random() * (max - min);
+
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        /* CANVAS SIZE */
+
+        function resize() {
+          DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+          W = window.innerWidth;
+          H = window.innerHeight;
+
+          canvas.width = W * DPR;
+          canvas.height = H * DPR;
+
+          canvas.style.width = W + "px";
+          canvas.style.height = H + "px";
+
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        }
+
+        window.addEventListener("resize", resize);
+        resize();
+
+        /* AMBIENT PARTICLES */
+
+        for (let i = 0; i < 65; i++) {
+          ambientParticles.push({
+            x: rand(0, W),
+            y: rand(0, H),
+            r: rand(0.5, 1.7),
+            alpha: rand(0.12, 0.4),
+            speed: rand(0.08, 0.28),
+            phase: rand(0, Math.PI * 2),
+          });
+        }
+
+        /* BUBBLES */
+
+        for (let i = 0; i < 22; i++) {
+          bubbles.push({
+            x: rand(0, W),
+            y: rand(0, H),
+            r: rand(1, 3),
+            speed: rand(0.15, 0.4),
+            alpha: rand(0.1, 0.35),
+          });
+        }
+
+        /* CREATE JELLYFISH */
+
+        function createJellyfish(x) {
+          const scale = rand(0.65, 1.05);
+
+          jellyfish.push({
+            x: x,
+            y: H + 120 * scale,
+
+            // FIXED HORIZONTAL POSITION
+            startX: x,
+
+            scale: scale,
+            speed: rand(0.32, 0.62),
+            phase: rand(0, Math.PI * 2),
+
+            age: 0,
+            life: rand(950, 1450),
+
+            pulse: rand(0, Math.PI * 2),
+            pulseSpeed: rand(0.018, 0.028),
+
+            // NO BODY ROTATION
+            rotation: 0,
+          });
+        }
+
+        /* DRAW ASCII JELLYFISH */
+
+        function drawJellyfish(j, time) {
+          ctx.save();
+
+          const pulse = Math.sin(j.pulse) * 0.025;
+
+          ctx.translate(j.x, j.y);
+          ctx.rotate(0);
+          ctx.scale(j.scale * (1 + pulse), j.scale);
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "bold 10px monospace";
+
+          /* SOFT GLOW */
+
+          ctx.shadowColor = "rgba(210,235,255,.8)";
+          ctx.shadowBlur = 14;
+
+          /* JELLYFISH BELL */
+
+          const bellArt = [
+            "         .:::::::::.         ",
+            "      .::++++++★++++::.      ",
+            "    .:+*#####★#######*+:.    ",
+            "  .:+#@@@@@@@@@@@@@@@@@#+:.  ",
+            " .:+#★@@+++++++++++++@@@#+:. ",
+            ".:+#★@*               *@@#+:.",
+            ".:+#@@                 ★@#+:.",
+            " .:+*#############★###*+:.    ",
+            "   .::++++++++++++++::.       ",
+          ];
+
+          const charWidth = 7.5;
+          const lineHeight = 10;
+          const startY = -70;
+
+          bellArt.forEach((line, row) => {
+            for (let col = 0; col < line.length; col++) {
+              const char = line[col];
+
+              if (char === " ") continue;
+
+              const x = (col - (line.length - 1) / 2) * charWidth;
+
+              const y = startY + row * lineHeight;
+
+              if ("@#".includes(char)) {
+                ctx.fillStyle = "rgba(245,250,255,.95)";
+              } else if ("*+".includes(char)) {
+                ctx.fillStyle = "rgba(205,228,255,.85)";
+              } else {
+                ctx.fillStyle = "rgba(174,207,246,.65)";
+              }
+
+              ctx.globalAlpha =
+                0.85 + Math.sin(time * 0.002 + row + col) * 0.15;
+
+              ctx.fillText(char, x, y);
+            }
+          });
+
+          ctx.globalAlpha = 1;
+
+          /* FOUR-LEAF CLOVER PATTERN */
+
+          ctx.save();
+
+          ctx.shadowBlur = 16;
+          ctx.shadowColor = "rgba(235,248,255,.95)";
+
+          const cloverArt = [
+            "       .-. .-.       ",
+            "      (   X   )      ",
+            "       `-. .-'       ",
+            "          |          ",
+            "         / \\         ",
+          ];
+
+          ctx.font = "bold 11px monospace";
+          ctx.fillStyle = "rgba(255,255,255,.98)";
+
+          cloverArt.forEach((line, row) => {
+            const flicker = 0.92 + Math.sin(time * 0.0025 + row) * 0.08;
+
+            ctx.globalAlpha = flicker;
+            ctx.fillText(line, 0, -47 + row * 9);
+          });
+
+          ctx.globalAlpha = 1;
+
+          ctx.beginPath();
+          ctx.arc(0, -38, 2, 0, Math.PI * 2);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fill();
+
+          ctx.restore();
+
+          /* ORAL ARMS */
+
+          ctx.shadowBlur = 7;
+          ctx.font = "bold 10px monospace";
+
+          const arms = [
+            { x: -20, phase: 0.5 },
+            { x: -8, phase: 1.5 },
+            { x: 8, phase: 2.5 },
+            { x: 20, phase: 3.5 },
+          ];
+
+          arms.forEach((arm, index) => {
+            const sway = Math.sin(time * 0.002 + arm.phase + j.phase) * 5;
+
+            for (let k = 0; k < 5; k++) {
+              const y = 8 + k * 9;
+
+              const movement =
+                Math.sin(time * 0.0025 + arm.phase + k * 0.7) * (k + 1) * 1.5;
+
+              ctx.globalAlpha = 0.8 - k * 0.1;
+              ctx.fillStyle = "rgba(213,234,255,.9)";
+
+              ctx.fillText(k % 2 === 0 ? "|" : "~", arm.x + sway + movement, y);
+            }
+          });
+
+          ctx.globalAlpha = 1;
+
+          /* FLOWING ASCII TENTACLES */
+
+          const tentacleCount = 13;
+          const segments = 19;
+
+          for (let i = 0; i < tentacleCount; i++) {
+            const startX = -45 + i * 7.5;
+
+            const length = 75 + (i % 5) * 16;
+
+            const phase = j.phase + i * 0.65;
+
+            const amplitude = 7 + (i % 4) * 2.5;
+
+            for (let k = 0; k < segments; k++) {
+              const t = k / (segments - 1);
+
+              /* THREE-LAYER WAVE MOTION */
+
+              const wave1 =
+                Math.sin(time * 0.002 + phase - t * 4) * amplitude * t;
+
+              const wave2 =
+                Math.sin(time * 0.003 + phase * 1.7 - t * 7) *
+                amplitude *
+                0.35 *
+                t;
+
+              const wave3 = Math.sin(time * 0.0012 + phase + t * 3) * 4 * t;
+
+              const drift = wave1 + wave2 + wave3;
+
+              const x = startX + drift;
+              const y = 8 + t * length;
+
+              /* CHARACTER SHAPE */
+
+              const slope = Math.cos(time * 0.002 + phase - t * 4);
+
+              let char;
+
+              if (Math.abs(slope) < 0.3) {
+                char = "~";
+              } else if (slope > 0.5) {
+                char = "/";
+              } else if (slope < -0.5) {
+                char = "\\";
+              } else {
+                const chars = ["|", "/", "~", "\\", "|", "~"];
+                char = chars[(i + k) % chars.length];
+              }
+
+              /* TENTACLE TRANSPARENCY */
+
+              const alpha = 0.75 - t * 0.42;
+
+              ctx.globalAlpha = alpha;
+
+              ctx.fillStyle =
+                i % 3 === 0 ? "rgba(230,244,255,.9)" : "rgba(184,215,255,.85)";
+
+              ctx.font = `${8 + (i % 3)}px monospace`;
+
+              ctx.fillText(char, x, y);
+            }
+          }
+
+          ctx.globalAlpha = 1;
+          ctx.shadowBlur = 0;
+
+          ctx.restore();
+        }
+
+        /* DRAW AMBIENT PARTICLES */
+
+        function drawAmbient(time) {
+          ambientParticles.forEach((p) => {
+            p.y -= p.speed;
+
+            if (p.y < -10) {
+              p.y = H + 10;
+              p.x = rand(0, W);
+            }
+
+            const alpha =
+              p.alpha * (0.65 + Math.sin(time * 0.001 + p.phase) * 0.35);
+
+            ctx.fillStyle = `rgba(222,239,255,${alpha})`;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        /* DRAW BUBBLES */
+
+        function drawBubbles() {
+          bubbles.forEach((b) => {
+            b.y -= b.speed;
+
+            if (b.y < -10) {
+              b.y = H + 10;
+              b.x = rand(0, W);
+            }
+
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+
+            ctx.strokeStyle = `rgba(225,240,255,${b.alpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          });
+        }
+
+        /* ANIMATION LOOP */
+
+        function animate(time) {
+          ctx.clearRect(0, 0, W, H);
+
+          drawAmbient(time);
+          drawBubbles();
+
+          for (let i = jellyfish.length - 1; i >= 0; i--) {
+            const j = jellyfish[i];
+
+            j.age++;
+            j.pulse += j.pulseSpeed;
+
+            /* STRAIGHT UPWARD MOVEMENT */
+
+            j.y -= j.speed;
+
+            // Keep original X position
+            j.x = j.startX;
+
+            /* FADE IN AND OUT */
+
+            const fadeIn = Math.min(j.age / 70, 1);
+
+            const fadeOut = Math.min((j.life - j.age) / 100, 1);
+
+            ctx.globalAlpha = Math.max(0, Math.min(fadeIn, fadeOut));
+
+            drawJellyfish(j, time);
+
+            ctx.globalAlpha = 1;
+
+            if (j.age > j.life || j.y < -180) {
+              jellyfish.splice(i, 1);
+            }
+          }
+
+          requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+
+        /* CLICK TO RELEASE JELLYFISH */
+
+        window.addEventListener("pointerdown", (event) => {
+          if (event.button !== 0) return;
+
+          createJellyfish(event.clientX);
+        });
+
+        /* KEYBOARD INTERACTION */
+
+        window.addEventListener("keydown", (event) => {
+          if (event.code === "Space") {
+            event.preventDefault();
+            createJellyfish(W * 0.5);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
